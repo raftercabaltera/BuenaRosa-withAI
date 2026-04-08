@@ -1,0 +1,24 @@
+<router-outlet />
+
+@if (isRouteLoading()) {
+  <div class="app-loader" aria-live="polite" aria-busy="true">
+    <div class="app-loader__backdrop"></div>
+
+    <section class="app-loader__panel">
+      <div class="app-loader__logo-shell">
+        <div class="app-loader__logo-ring"></div>
+        <img
+          src="images/buenarosa9-nobg.png"
+          alt="Buena Rosa 9 HOA logo"
+          class="app-loader__logo"
+        />
+      </div>
+
+      <div class="app-loader__copy">
+        <p class="app-loader__eyebrow">Buena Rosa 9 Portal</p>
+        <h2>Loading your next page</h2>
+        <p class="app-loader__message">Sandali lang habang inaayos ang page at account session mo.</p>
+      </div>
+    </section>
+  </div>
+}

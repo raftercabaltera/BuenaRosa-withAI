@@ -1,0 +1,127 @@
+<main class="login-shell">
+  <div class="ambient ambient-left"></div>
+  <div class="ambient ambient-right"></div>
+
+  <section class="login-card">
+    <div class="login-card__left">
+      <a routerLink="/" class="home-bubble">Back home</a>
+
+      <div class="brand-block">
+        <button type="button" class="logo-badge" aria-label="Buena Rosa 9 HOA logo">
+          <img src="images/buenarosa9-nobg.png" alt="Buena Rosa 9 HOA logo" class="logo-image" />
+          <span class="logo-glow"></span>
+        </button>
+
+        <div class="brand-copy">
+          <h1>Sign in</h1>
+          <p>Use your Buena Rosa 9 account to continue to the community portal.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="login-card__right">
+      <div class="auth-panel">
+        <form class="auth-form" (ngSubmit)="loginStep() === 'username' ? continueToPassword() : signIn()">
+          @if (loginStep() === 'username') {
+            <label class="field field-floating" [class.has-error]="!!usernameError()">
+              <input
+                type="text"
+                name="username"
+                [ngModel]="username()"
+                (ngModelChange)="onUsernameChange($event)"
+                placeholder=" "
+                autocomplete="username"
+              />
+              <span>Enter your username</span>
+            </label>
+
+            <button type="button" class="helper-link">Need help signing in?</button>
+
+            @if (usernameError()) {
+              <p class="field-error">{{ usernameError() }}</p>
+            }
+
+            <div class="auth-actions">
+              <button type="button" class="subtle-button">Portal support</button>
+              <button class="primary-button" type="submit">Next</button>
+            </div>
+          } @else {
+            <div class="password-layout">
+              <div class="password-layout__intro">
+                <h2>Welcome</h2>
+
+                <button type="button" class="account-chip" (click)="goBackToUsername()">
+                  <span class="account-chip__icon"></span>
+                  <span class="account-chip__text">{{ activeProfile()?.displayName || username() }}</span>
+                  <span class="account-chip__action">Change</span>
+                </button>
+              </div>
+
+              <div class="password-layout__form">
+                <label class="field field-floating" [class.has-error]="!!passwordError()">
+                  <input
+                    [type]="showPassword() ? 'text' : 'password'"
+                    name="password"
+                    [ngModel]="password()"
+                    (ngModelChange)="onPasswordChange($event)"
+                    placeholder=" "
+                    autocomplete="current-password"
+                  />
+                  <span>Enter your password</span>
+                </label>
+
+                <label class="show-password">
+                  <input
+                    type="checkbox"
+                    [checked]="showPassword()"
+                    (change)="showPassword.set(!showPassword())"
+                  />
+                  <span>Show password</span>
+                </label>
+
+                @if (activeProfile()?.passwordHint) {
+                  <p class="field-hint">{{ activeProfile()?.passwordHint }}</p>
+                }
+
+                @if (passwordError()) {
+                  <p class="field-error">{{ passwordError() }}</p>
+                }
+
+                <div class="auth-actions auth-actions--password">
+                  <button type="button" class="subtle-button" (click)="goBackToUsername()">Back</button>
+                  <button type="button" class="helper-link" (click)="openForgotPassword()">
+                    Forgot password?
+                  </button>
+                  <button class="primary-button" type="submit" [disabled]="isSigningIn()">
+                    {{ isSigningIn() ? 'Signing in...' : 'Sign in' }}
+                  </button>
+                </div>
+
+                @if (showForgotPassword()) {
+                  <div class="forgot-password-panel">
+                    <div>
+                      <strong>Password help</strong>
+                      <p>{{ recoveryMessage() }}</p>
+                    </div>
+                    <button type="button" class="helper-link" (click)="closeForgotPassword()">Close</button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </form>
+
+        <div class="demo-accounts">
+          <p>Demo accounts for UI preview</p>
+          <div class="demo-accounts__list">
+            @for (account of sampleAccounts; track account.username) {
+              <button type="button" class="demo-pill" (click)="useDemoAccount(account)">
+                {{ account.username }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

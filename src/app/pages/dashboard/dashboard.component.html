@@ -1,0 +1,251 @@
+
+<main class="dashboard-shell">
+  <div class="ambient ambient-left">
+    <img src="images/buenarosa9-nobg.png" alt="Buena Rosa 9 HOA logo" class="ambient-logo" />
+  </div>
+  <div class="ambient ambient-right">
+    <img src="images/buenarosa9-nobg.png" alt="Buena Rosa 9 HOA logo" class="ambient-logo" />
+  </div>
+
+  <section class="dashboard-card">
+    <header class="dashboard-header">
+      <div>
+        <p class="eyebrow">Officer Dashboard</p>
+        <h1>House Listing Board</h1>
+        <p class="dashboard-copy">
+          Centralized monitoring board for household records, payments, concerns, and officer actions.
+        </p>
+      </div>
+
+      <div class="dashboard-meta">
+        <div class="meta-card meta-card--profile">
+          <div>
+            <span>Account</span>
+            <strong>{{ profileName }}</strong>
+            <small>{{ profileRoleLabel }}</small>
+          </div>
+          <button type="button" class="settings-button" (click)="openSettings()">Settings</button>
+        </div>
+        <div class="dashboard-actions">
+          <button type="button" class="primary-button" (click)="signOut()">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <span>Total households</span>
+        <strong><app-animated-number [value]="totalHouseholds"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Paid</span>
+        <strong><app-animated-number [value]="paidCount"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Pending</span>
+        <strong><app-animated-number [value]="pendingCount"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Needs action</span>
+        <strong><app-animated-number [value]="issueCount"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Renter occupied</span>
+        <strong><app-animated-number [value]="rentedCount"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Owners</span>
+        <strong><app-animated-number [value]="ownerCount"></app-animated-number></strong>
+      </article>
+      <article class="stat-card">
+        <span>Vacant</span>
+        <strong><app-animated-number [value]="vacantCount"></app-animated-number></strong>
+      </article>
+    </section>
+
+    <section class="dashboard-grid">
+      <article class="board-panel">
+        <div class="board-panel-header">
+          <div>
+            <h2>House Directory</h2>
+            <p>Search, filter, and review officer-side household records.</p>
+          </div>
+
+          <div class="legend">
+            @for (item of legend; track item.key) {
+              <div class="legend-item">
+                <span class="legend-dot" [class]="'legend-dot legend-dot--' + item.key"></span>
+                <small>{{ item.label }}</small>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="toolbar-card">
+          <label class="search-field">
+            <span>Search</span>
+            <input
+              #searchBox
+              type="text"
+              placeholder="Search by block, lot, or resident"
+              (input)="onSearch(searchBox.value)"
+            />
+          </label>
+
+          <div class="filter-group">
+            <span>Status</span>
+            <div class="chip-row">
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'all'" (click)="setStatusFilter('all')">All</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'paid'" (click)="setStatusFilter('paid')">Paid</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'pending'" (click)="setStatusFilter('pending')">Pending</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'issue'" (click)="setStatusFilter('issue')">Issue</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'rented'" (click)="setStatusFilter('rented')">Rented</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeStatusFilter === 'vacant'" (click)="setStatusFilter('vacant')">Vacant</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span>Occupancy</span>
+            <div class="chip-row">
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeOccupancyFilter === 'all'" (click)="setOccupancyFilter('all')">All</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeOccupancyFilter === 'Owner'" (click)="setOccupancyFilter('Owner')">Owner</button>
+              <button type="button" class="filter-chip" [class.filter-chip--active]="activeOccupancyFilter === 'Renter'" (click)="setOccupancyFilter('Renter')">Renter</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="board-scroll">
+          <div class="phase-grid">
+            @for (phase of filteredPhaseColumns; track phase.title) {
+              <section class="phase-column">
+                <div class="phase-heading">
+                  <h3>{{ phase.title }}</h3>
+                  <span><app-animated-number [value]="phase.houses.length" [duration]="500"></app-animated-number> households</span>
+                </div>
+
+                <div class="house-stack">
+                  @for (house of phase.houses; track house.id) {
+                    <button
+                      type="button"
+                      class="house-card"
+                      [class]="'house-card house-card--' + house.status"
+                      [class.house-card--active]="selectedHouse.id === house.id"
+                      (click)="selectHouse(house)"
+                    >
+                      <div class="house-main">
+                        <strong>{{ house.block }} {{ house.lot }}</strong>
+                        <span>{{ house.residentName }}</span>
+                      </div>
+                      <div class="house-meta">
+                        <small>{{ house.occupantType }}</small>
+                      </div>
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+          </div>
+        </div>
+      </article>
+
+      <aside class="details-panel">
+        <div class="details-card">
+          <p class="eyebrow">Selected House</p>
+          <h2>{{ selectedHouse.block }} {{ selectedHouse.lot }}</h2>
+          <p class="status-pill" [class]="'status-pill status-pill--' + selectedHouse.status">
+            {{ selectedHouse.paymentLabel }}
+          </p>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Resident</span>
+          <strong>{{ selectedHouse.residentName }}</strong>
+          <span class="details-label">Owner / Lessor</span>
+          <strong>{{ selectedHouse.ownerName }}</strong>
+          <span class="details-label">Current Renter</span>
+          <strong>{{ selectedHouse.renterName }}</strong>
+          <span class="details-label">Occupancy Status</span>
+          <strong>{{ selectedHouse.occupancyStatus }}</strong>
+          <span class="details-label">Occupancy</span>
+          <strong>{{ selectedHouse.occupantType }}</strong>
+          <span class="details-label">Lease Info</span>
+          <strong>{{ selectedHouse.leaseLabel }}</strong>
+          <span class="details-label">Account Type</span>
+          <strong>{{ selectedHouse.positionLabel }}</strong>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Concern Status</span>
+          <p>{{ selectedHouse.concernStatus }}</p>
+          <span class="details-label">Officer Remarks</span>
+          <p>{{ selectedHouse.remarks }}</p>
+          <span class="details-label">Update Occupancy</span>
+          <div class="details-actions">
+            <button
+              type="button"
+              class="action-chip"
+              [class.action-chip--active]="selectedHouse.occupancyStatus === 'Owner Occupied'"
+              (click)="updateOccupancy('Owner Occupied')"
+            >
+              Owner Occupied
+            </button>
+            <button
+              type="button"
+              class="action-chip"
+              [class.action-chip--active]="selectedHouse.occupancyStatus === 'Rented'"
+              (click)="updateOccupancy('Rented')"
+            >
+              Rented
+            </button>
+            <button
+              type="button"
+              class="action-chip"
+              [class.action-chip--active]="selectedHouse.occupancyStatus === 'Vacant'"
+              (click)="updateOccupancy('Vacant')"
+            >
+              Vacant
+            </button>
+          </div>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Proof of Payment Viewer</span>
+          <ul class="details-list">
+            @for (proof of selectedHouse.proofs; track proof) {
+              <li>{{ proof }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Officer Notes Log</span>
+          <ul class="details-list">
+            @for (note of selectedHouse.notes; track note) {
+              <li>{{ note }}</li>
+            }
+          </ul>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Officer Actions</span>
+          <div class="details-actions">
+            <button type="button" class="action-chip">Open record</button>
+            <button type="button" class="action-chip">View proof</button>
+            <button type="button" class="action-chip">Update status</button>
+            <button type="button" class="action-chip">Mark as paid</button>
+            <button type="button" class="action-chip">Flag concern</button>
+          </div>
+        </div>
+
+        <div class="details-card">
+          <span class="details-label">Announcements Shortcut</span>
+          <div class="details-actions">
+            <button type="button" class="action-chip">Send advisory</button>
+            <button type="button" class="action-chip">Notify block</button>
+            <button type="button" class="action-chip">Post reminder</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </section>
+</main>
